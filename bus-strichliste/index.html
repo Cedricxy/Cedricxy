@@ -236,11 +236,12 @@ th.num{text-align:right}
 {
 const DRINKS=[
   ['wasser','Wasser still','af',0.5,0],['sprudel','Wasser sprudelnd','af',0.5,0],['apfelschorle','Apfelschorle','af',0.5,0],
-  ['cola','Cola','af',0.33,0],['colazero','Cola Zero','af',0.33,0],['colamix','Cola-Mix','af',0.5,0],['limo','Limo','af',0.33,0],
-  ['eistee','Eistee','af',0.5,0],['saft','Saft','af',0.2,0],['energy','Energy Drink','af',0.25,0],['kaffee','Kaffee','af',0.2,0],
+  ['cola','Cola','af',0.5,0],['colazero','Cola Zero','af',0.5,0],['colamix','Cola-Mix','af',0.5,0],['limo','Limo','af',0.5,0],
+  ['eistee','Eistee','af',0.5,0],['saft','Saft','af',0.5,0],['energy','Energy Drink','af',0.5,0],['kaffee','Kaffee','af',0.5,0],
   ['bier','Bier','bier',0.5,1],['weizen','Weizen','bier',0.5,1],['radler','Radler','bier',0.5,1],['bier0','Alkoholfreies Bier','bier',0.5,0],
   ['wein','Wein','mehr',0.2,1],['sekt','Sekt','mehr',0.1,1],['longdrink','Longdrink','mehr',0.3,1],['kurzer','Kurzer','mehr',0.02,1]
 ].map(([id,name,cat,l,a])=>({id,name,cat,l,a,std:1}));
+const STD=new Map(DRINKS.map(d=>[d.id,d]));
 const CATS=[{id:'af',name:'Alkoholfrei'},{id:'bier',name:'Bier'},{id:'mehr',name:'Wein, Sekt und Schnaps'}];
 const CATIDS=CATS.map(c=>c.id);
 const MINUS='<svg viewBox="0 0 18 18"><path d="M3 9h12"/></svg>';
@@ -473,7 +474,7 @@ function connect(){
     if(!s.metadata.fromCache){got=true;clearTimeout(timer);S.stale=false;if(main)S.loading=false}
     fn(s);render();
   },()=>{clearTimeout(timer);S.stale=true;S.loading=false;render()});
-  sub(db.collection('striche'),s=>{S.entries=s.docs.map(d=>{const x=d.data()||{};const c=CATIDS.includes(x.c)?x.c:'af';return {id:d.id,d:str(x.d,80,'?'),n:str(x.n,40,'Getränk'),l:num(x.l),a:x.a?1:0,c,p:str(x.p,24,''),t:num(x.t)}})},true);
+  sub(db.collection('striche'),s=>{S.entries=s.docs.map(d=>{const x=d.data()||{};const c=CATIDS.includes(x.c)?x.c:'af';return {id:d.id,d:str(x.d,80,'?'),n:str(x.n,40,'Getränk'),l:STD.has(x.d)?STD.get(x.d).l:num(x.l),a:x.a?1:0,c,p:str(x.p,24,''),t:num(x.t)}})},true);
   sub(db.collection('getraenke'),s=>{S.custom=s.docs.map(d=>{const x=d.data()||{};return {id:d.id,name:str(x.name,30,'Getränk'),cat:CATIDS.includes(x.cat)?x.cat:'af',l:num(x.l),a:x.a?1:0,t:num(x.t)}}).sort((a,b)=>a.t-b.t)});
   sub(db.collection('personen'),s=>{S.people=s.docs.map(d=>{const x=d.data()||{};return {id:d.id,name:str(x.name,24,'Person'),t:num(x.t)}}).sort((a,b)=>a.name.localeCompare(b.name,'de'))});
   db.doc('meta/einstellungen').onSnapshot(s=>{const x=s.exists?(s.data()||{}):{};S.hidden=Array.isArray(x.hidden)?x.hidden.filter(v=>typeof v==='string'):[];S.start=num(x.start);render()},()=>{});
