@@ -123,6 +123,7 @@ th.num{text-align:right}
 .box textarea{width:100%;min-height:220px;font:14px/1.4 ui-monospace,monospace;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink)}
 .box textarea[hidden]{display:none}
 .box .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+h1,h2,h3,h4,.who>span,select,.btn,.chip,.seg button,.edb,th,label,.figs span,.tn,.nm,.pchip,td:first-child,#toast button,.log li>span:nth-child(2):not(.none){text-transform:capitalize}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.r{grid-template-columns:minmax(0,7em) minmax(0,1fr) 2.2em 3.8em;gap:8px}.figs b{font-size:28px}table{font-size:14px}th,td{padding:7px 4px}}
 @media(prefers-reduced-motion:reduce){.tally .new{animation:none;stroke-dashoffset:0}#toast{transition:none}}
@@ -235,7 +236,7 @@ th.num{text-align:right}
 <script>
 {
 const DRINKS=[
-  ['wasser','Wasser still','af',0.5,0],['sprudel','Wasser sprudelnd','af',0.5,0],['apfelschorle','Apfelschorle','af',0.5,0],
+  ['wasser','Wasser Still','af',0.5,0],['sprudel','Wasser Sprudelnd','af',0.5,0],['apfelschorle','Apfelschorle','af',0.5,0],
   ['cola','Cola','af',0.5,0],['colazero','Cola Zero','af',0.5,0],['colamix','Cola-Mix','af',0.5,0],['limo','Limo','af',0.5,0],
   ['eistee','Eistee','af',0.5,0],['saft','Saft','af',0.5,0],['energy','Energy Drink','af',0.5,0],['kaffee','Kaffee','af',0.5,0],
   ['bier','Bier','bier',0.33,1],['weizen','Weizen','bier',0.33,1],['radler','Radler','bier',0.33,1],['bier0','Alkoholfreies Bier','bier',0.33,0],
@@ -268,6 +269,7 @@ const liters=L=>L.reduce((s,e)=>s+e.l,0);
 const plural=n=>n===1?'Getränk':'Getränke';
 function byDrink(L){const cat=new Map(catalog().map(d=>[d.id,d])),m=new Map();for(const e of L){let g=m.get(e.d);if(!g){const c=cat.get(e.d);g={name:c?c.name:e.n,cat:c?c.cat:e.c,n:0,l:0};m.set(e.d,g)}g.n++;g.l+=e.l}return [...m.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,'de'))}
 function byPerson(L){const m=new Map();for(const e of L){let g=m.get(e.p);if(!g){g={key:e.p,name:e.p||'Ohne Name',n:0,a:0,l:0};m.set(e.p,g)}g.n++;g.a+=e.a;g.l+=e.l}return [...m.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,'de'))}
+const cap=v=>String(v).replace(/(^|[\s(-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
 const seed=s=>{let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))%2147483646;return h+1};
 
 function tally(n,id,flash){
@@ -418,9 +420,9 @@ const closeDlg=()=>{$('#dlg').hidden=true;dlgOk=null};
 function summary(){
   const L=tour(),d=Date.now();
   const out=[`Bus-Strichliste, Stand ${fD.format(d)} ${fT.format(d)}`,`${S.start?'Tour seit '+when(S.start):'Gesamt'}: ${L.length} ${plural(L.length)}, ca. ${nf1.format(liters(L))} l`,''];
-  for(const g of byDrink(L))out.push(`${g.name}: ${g.n}`);
+  for(const g of byDrink(L))out.push(`${cap(g.name)}: ${g.n}`);
   const P=byPerson(L);
-  if(P.some(p=>p.key)){out.push('','Pro Person:');for(const p of P)out.push(`${p.name}: ${p.n} (${nf1.format(p.l)} l)`)}
+  if(P.some(p=>p.key)){out.push('','Pro Person:');for(const p of P)out.push(`${cap(p.name)}: ${p.n} (${nf1.format(p.l)} l)`)}
   return out.join('\n');
 }
 
