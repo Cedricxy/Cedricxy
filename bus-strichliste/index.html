@@ -217,7 +217,7 @@ th.num{text-align:right}
       <button class="btn" data-act="copy">Zusammenfassung kopieren</button>
       <button class="btn ghost" data-act="newtour" id="tourBtn">Neue Tour starten</button>
     </div>
-    <p>Gemeinsam nutzen: diese Seite über Teilen freigeben und die Mitfahrenden mit Mitwirkenden-Rechten (Contributor) einladen. Alle sehen denselben Stand live. Wer nur Leserechte hat, sieht die Liste, kann aber nichts eintragen. Eine neue Tour setzt die Zählung auf null; alte Einträge bleiben unter „Alles“ erhalten.</p>
+    <p>Gemeinsam nutzen: Über einen öffentlichen Link sehen alle die Liste, eintragen kann aber nur, wer Schreibrechte hat. Mitfahrende dafür über Teilen per E-Mail einladen, als Bearbeiter (Editor); Mitgliedern derselben Organisation reicht Mitwirkende (Contributor). Alle sehen denselben Stand live. Eine neue Tour setzt die Zählung auf null; alte Einträge bleiben unter „Alles“ erhalten.</p>
   </div>
 </footer>
 
@@ -238,7 +238,7 @@ const DRINKS=[
   ['wasser','Wasser still','af',0.5,0],['sprudel','Wasser sprudelnd','af',0.5,0],['apfelschorle','Apfelschorle','af',0.5,0],
   ['cola','Cola','af',0.5,0],['colazero','Cola Zero','af',0.5,0],['colamix','Cola-Mix','af',0.5,0],['limo','Limo','af',0.5,0],
   ['eistee','Eistee','af',0.5,0],['saft','Saft','af',0.5,0],['energy','Energy Drink','af',0.5,0],['kaffee','Kaffee','af',0.5,0],
-  ['bier','Bier','bier',0.5,1],['weizen','Weizen','bier',0.5,1],['radler','Radler','bier',0.5,1],['bier0','Alkoholfreies Bier','bier',0.5,0],
+  ['bier','Bier','bier',0.33,1],['weizen','Weizen','bier',0.33,1],['radler','Radler','bier',0.33,1],['bier0','Alkoholfreies Bier','bier',0.33,0],
   ['wein','Wein','mehr',0.2,1],['sekt','Sekt','mehr',0.1,1],['longdrink','Longdrink','mehr',0.3,1],['kurzer','Kurzer','mehr',0.02,1]
 ].map(([id,name,cat,l,a])=>({id,name,cat,l,a,std:1}));
 const STD=new Map(DRINKS.map(d=>[d.id,d]));
@@ -314,7 +314,7 @@ function render(){
   $('#stat').textContent=st;$('#dot').className='dot '+dc;
   const note=$('#note');
   note.hidden=!(S.mode==='local'||!S.canWrite);
-  note.textContent=S.mode==='local'?'Die gemeinsame Datenbank ist in dieser Ansicht nicht verfügbar (nicht angemeldet oder Seite außerhalb von Claude geöffnet). Striche gelten nur bis zum Neuladen.':'Du hast nur Leserechte. Zum Eintragen bei der Person, die die Liste geteilt hat, Mitwirkenden-Rechte anfragen.';
+  note.textContent=S.mode==='local'?'Die gemeinsame Datenbank ist in dieser Ansicht nicht verfügbar (nicht angemeldet oder Seite außerhalb von Claude geöffnet). Striche gelten nur bis zum Neuladen.':'Du hast nur Leserechte. Zum Eintragen bei der Person, die die Liste geteilt hat, eine Einladung mit Bearbeitungsrechten anfragen.';
   const names=S.people.map(p=>p.name);
   if(me&&!names.includes(me))me='';
   $('#who').innerHTML='<span>Wer trinkt?</span>'+[''].concat(names).map(p=>`<button class="chip" data-act="who" data-p="${esc(p)}" aria-pressed="${p===me}">${p?esc(p):'Ohne Name'}</button>`).join('');
